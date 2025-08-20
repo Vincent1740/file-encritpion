@@ -1,0 +1,911 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Secure File Encryption System</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        :root {
+            --primary-green: #2ecc71;
+            --primary-blue: #3498db;
+            --primary-yellow: #f1c40f;
+            --primary-orange: #e67e22;
+            --dark-blue: #2c3e50;
+            --light-bg: #f9f9f9;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #1a2a6c, #b21f1f, #fdbb2d);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+        
+        .container {
+            width: 100%;
+            max-width: 1000px;
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 20px;
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.2);
+            overflow: hidden;
+        }
+        
+        .header {
+            background: linear-gradient(to right, var(--primary-green), var(--primary-blue));
+            padding: 30px;
+            text-align: center;
+            color: white;
+            position: relative;
+        }
+        
+        .header h1 {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+        }
+        
+        .header p {
+            font-size: 1.2rem;
+            opacity: 0.9;
+        }
+        
+        .tabs {
+            display: flex;
+            background: var(--dark-blue);
+            overflow-x: auto;
+        }
+        
+        .tab {
+            padding: 15px 25px;
+            color: white;
+            cursor: pointer;
+            transition: all 0.3s;
+            text-align: center;
+            flex: 1;
+            min-width: 120px;
+            border-bottom: 3px solid transparent;
+        }
+        
+        .tab:hover {
+            background: rgba(255, 255, 255, 0.1);
+        }
+        
+        .tab.active {
+            border-bottom: 3px solid var(--primary-yellow);
+            background: rgba(255, 255, 255, 0.1);
+        }
+        
+        .content {
+            padding: 30px;
+            display: flex;
+            flex-direction: column;
+            gap: 25px;
+            min-height: 500px;
+        }
+        
+        .section {
+            display: none;
+        }
+        
+        .section.active {
+            display: block;
+            animation: fadeIn 0.5s ease;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        .login-section {
+            background: var(--light-bg);
+            padding: 25px;
+            border-radius: 15px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.05);
+        }
+        
+        .form-group {
+            margin-bottom: 20px;
+        }
+        
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: var(--dark-blue);
+        }
+        
+        .form-group input, .form-group select {
+            width: 100%;
+            padding: 15px;
+            border: 2px solid #ddd;
+            border-radius: 10px;
+            font-size: 16px;
+            transition: border-color 0.3s;
+        }
+        
+        .form-group input:focus, .form-group select:focus {
+            border-color: var(--primary-blue);
+            outline: none;
+        }
+        
+        .btn {
+            padding: 15px 25px;
+            border: none;
+            border-radius: 10px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        
+        .btn-login {
+            background: linear-gradient(to right, var(--primary-orange), var(--primary-yellow));
+            color: white;
+            width: 100%;
+        }
+        
+        .btn-login:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+        }
+        
+        .section-title {
+            color: var(--dark-blue);
+            margin-bottom: 20px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid var(--primary-blue);
+        }
+        
+        .file-upload {
+            border: 3px dashed var(--primary-blue);
+            border-radius: 15px;
+            padding: 40px;
+            text-align: center;
+            margin-bottom: 25px;
+            background: var(--light-bg);
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        
+        .file-upload:hover {
+            background: #e8f4fc;
+            border-color: var(--primary-green);
+        }
+        
+        .file-upload i {
+            font-size: 50px;
+            color: var(--primary-blue);
+            margin-bottom: 15px;
+        }
+        
+        .action-buttons {
+            display: flex;
+            gap: 15px;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+        
+        .btn-encrypt {
+            background: linear-gradient(to right, var(--primary-green), var(--primary-blue));
+            color: white;
+        }
+        
+        .btn-decrypt {
+            background: linear-gradient(to right, var(--primary-yellow), var(--primary-orange));
+            color: white;
+        }
+        
+        .btn-encrypt:hover, .btn-decrypt:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+        }
+        
+        .result-section {
+            background: #e8f4fc;
+            padding: 20px;
+            border-radius: 15px;
+            margin-top: 20px;
+            display: none;
+        }
+        
+        .footer {
+            text-align: center;
+            padding: 20px;
+            background: var(--dark-blue);
+            color: white;
+        }
+        
+        .status-message {
+            text-align: center;
+            padding: 15px;
+            margin: 15px 0;
+            border-radius: 10px;
+            font-weight: 600;
+        }
+        
+        .success {
+            background: #d4edda;
+            color: #155724;
+        }
+        
+        .error {
+            background: #f8d7da;
+            color: #721c24;
+        }
+        
+        .file-history {
+            margin-top: 30px;
+        }
+        
+        .history-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 15px;
+            border-bottom: 1px solid #ddd;
+        }
+        
+        .history-item:last-child {
+            border-bottom: none;
+        }
+        
+        .history-item .file-info {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+        
+        .history-item .file-actions {
+            display: flex;
+            gap: 10px;
+        }
+        
+        .encryption-options {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            margin: 20px 0;
+        }
+        
+        .option-card {
+            background: white;
+            border-radius: 10px;
+            padding: 20px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.05);
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s;
+            border: 2px solid transparent;
+        }
+        
+        .option-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 20px rgba(0, 0, 0, 0.1);
+        }
+        
+        .option-card.selected {
+            border-color: var(--primary-green);
+        }
+        
+        .option-card i {
+            font-size: 40px;
+            margin-bottom: 15px;
+            color: var(--primary-blue);
+        }
+        
+        .dashboard-cards {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+            margin: 20px 0;
+        }
+        
+        .dashboard-card {
+            background: white;
+            border-radius: 10px;
+            padding: 25px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.05);
+            text-align: center;
+        }
+        
+        .dashboard-card i {
+            font-size: 50px;
+            margin-bottom: 15px;
+        }
+        
+        .card-encrypt {
+            color: var(--primary-green);
+        }
+        
+        .card-decrypt {
+            color: var(--primary-blue);
+        }
+        
+        .card-history {
+            color: var(--primary-orange);
+        }
+        
+        .card-settings {
+            color: var(--primary-yellow);
+        }
+        
+        .usage-stats {
+            margin-top: 30px;
+        }
+        
+        .stat-bar {
+            height: 10px;
+            background: #eee;
+            border-radius: 5px;
+            margin: 10px 0;
+            overflow: hidden;
+        }
+        
+        .stat-fill {
+            height: 100%;
+            border-radius: 5px;
+        }
+        
+        .fill-encrypt {
+            background: var(--primary-green);
+            width: 75%;
+        }
+        
+        .fill-decrypt {
+            background: var(--primary-blue);
+            width: 60%;
+        }
+        
+        .fill-image {
+            background: var(--primary-orange);
+            width: 40%;
+        }
+        
+        .fill-document {
+            background: var(--primary-yellow);
+            width: 55%;
+        }
+        
+        @media (max-width: 768px) {
+            .container {
+                margin: 10px;
+            }
+            
+            .header h1 {
+                font-size: 2rem;
+            }
+            
+            .action-buttons {
+                flex-direction: column;
+            }
+            
+            .tabs {
+                flex-wrap: nowrap;
+                overflow-x: auto;
+            }
+            
+            .tab {
+                min-width: 100px;
+                padding: 15px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1><i class="fas fa-lock"></i> Secure File Encryption System</h1>
+            <p>Protect your sensitive files with military-grade encryption</p>
+        </div>
+        
+        <div class="tabs">
+            <div class="tab active" data-tab="login"><i class="fas fa-sign-in-alt"></i> Login</div>
+            <div class="tab" data-tab="dashboard"><i class="fas fa-tachometer-alt"></i> Dashboard</div>
+            <div class="tab" data-tab="encrypt"><i class="fas fa-lock"></i> Encrypt</div>
+            <div class="tab" data-tab="decrypt"><i class="fas fa-unlock"></i> Decrypt</div>
+            <div class="tab" data-tab="history"><i class="fas fa-history"></i> History</div>
+            <div class="tab" data-tab="settings"><i class="fas fa-cog"></i> Settings</div>
+        </div>
+        
+        <div class="content">
+            <!-- Login Section -->
+            <div class="section active" id="loginSection">
+                <h2 class="section-title">Login to Access Encryption Services</h2>
+                <div class="login-section">
+                    <div class="form-group">
+                        <label for="email"><i class="fas fa-envelope"></i> Email Address</label>
+                        <input type="email" id="email" placeholder="Enter your email">
+                    </div>
+                    <div class="form-group">
+                        <label for="password"><i class="fas fa-key"></i> Password</label>
+                        <input type="password" id="password" placeholder="Enter your password">
+                    </div>
+                    <button class="btn btn-login" onclick="login()">Login to System</button>
+                </div>
+            </div>
+            
+            <!-- Dashboard Section -->
+            <div class="section" id="dashboardSection">
+                <h2 class="section-title">Encryption Dashboard</h2>
+                
+                <div class="dashboard-cards">
+                    <div class="dashboard-card">
+                        <i class="fas fa-lock card-encrypt"></i>
+                        <h3>Files Encrypted</h3>
+                        <p class="stat">27</p>
+                    </div>
+                    <div class="dashboard-card">
+                        <i class="fas fa-unlock card-decrypt"></i>
+                        <h3>Files Decrypted</h3>
+                        <p class="stat">19</p>
+                    </div>
+                    <div class="dashboard-card">
+                        <i class="fas fa-history card-history"></i>
+                        <h3>Total Operations</h3>
+                        <p class="stat">46</p>
+                    </div>
+                    <div class="dashboard-card">
+                        <i class="fas fa-cog card-settings"></i>
+                        <h3>Security Level</h3>
+                        <p class="stat">High</p>
+                    </div>
+                </div>
+                
+                <div class="usage-stats">
+                    <h3 class="section-title">Encryption Statistics</h3>
+                    
+                    <div class="stat-item">
+                        <p>File Encryption <span>75%</span></p>
+                        <div class="stat-bar">
+                            <div class="stat-fill fill-encrypt"></div>
+                        </div>
+                    </div>
+                    
+                    <div class="stat-item">
+                        <p>File Decryption <span>60%</span></p>
+                        <div class="stat-bar">
+                            <div class="stat-fill fill-decrypt"></div>
+                        </div>
+                    </div>
+                    
+                    <div class="stat-item">
+                        <p>Image Files <span>40%</span></p>
+                        <div class="stat-bar">
+                            <div class="stat-fill fill-image"></div>
+                        </div>
+                    </div>
+                    
+                    <div class="stat-item">
+                        <p>Document Files <span>55%</span></p>
+                        <div class="stat-bar">
+                            <div class="stat-fill fill-document"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Encryption Section -->
+            <div class="section" id="encryptSection">
+                <h2 class="section-title">File Encryption</h2>
+                
+                <div class="file-upload" id="encryptFileUpload">
+                    <i class="fas fa-cloud-upload-alt"></i>
+                    <h3>Drag & Drop your file here to encrypt</h3>
+                    <p>or click to browse your files</p>
+                    <input type="file" id="encryptFileInput" style="display: none;">
+                </div>
+                
+                <div id="encryptFileInfo" class="status-message" style="display: none;">
+                    <i class="fas fa-file"></i> <span id="encryptFileName">No file selected</span>
+                </div>
+                
+                <h3 class="section-title">Encryption Options</h3>
+                
+                <div class="encryption-options">
+                    <div class="option-card selected">
+                        <i class="fas fa-user-lock"></i>
+                        <h4>AES-256</h4>
+                        <p>Military grade encryption</p>
+                    </div>
+                    <div class="option-card">
+                        <i class="fas fa-user-secret"></i>
+                        <h4>RSA</h4>
+                        <p>Public key encryption</p>
+                    </div>
+                    <div class="option-card">
+                        <i class="fas fa-shield-alt"></i>
+                        <h4>Blowfish</h4>
+                        <p>Fast symmetric encryption</p>
+                    </div>
+                    <div class="option-card">
+                        <i class="fas fa-lock-open"></i>
+                        <h4>Twofish</h4>
+                        <p>Advanced symmetric encryption</p>
+                    </div>
+                </div>
+                
+                <div class="action-buttons">
+                    <button class="btn btn-encrypt" onclick="encryptFile()">
+                        <i class="fas fa-lock"></i> Encrypt File
+                    </button>
+                </div>
+                
+                <div class="result-section" id="encryptResultSection">
+                    <h3><i class="fas fa-download"></i> Encrypted File</h3>
+                    <p>Your file has been successfully encrypted. You can now download it.</p>
+                    <button class="btn btn-encrypt" style="width: 100%;">
+                        <i class="fas fa-download"></i> Download Encrypted File
+                    </button>
+                </div>
+            </div>
+            
+            <!-- Decryption Section -->
+            <div class="section" id="decryptSection">
+                <h2 class="section-title">File Decryption</h2>
+                
+                <div class="file-upload" id="decryptFileUpload">
+                    <i class="fas fa-cloud-upload-alt"></i>
+                    <h3>Drag & Drop your encrypted file here</h3>
+                    <p>or click to browse your files</p>
+                    <input type="file" id="decryptFileInput" style="display: none;">
+                </div>
+                
+                <div id="decryptFileInfo" class="status-message" style="display: none;">
+                    <i class="fas fa-file"></i> <span id="decryptFileName">No file selected</span>
+                </div>
+                
+                <div class="form-group">
+                    <label for="decryptionKey"><i class="fas fa-key"></i> Decryption Key</label>
+                    <input type="password" id="decryptionKey" placeholder="Enter decryption key">
+                </div>
+                
+                <div class="action-buttons">
+                    <button class="btn btn-decrypt" onclick="decryptFile()">
+                        <i class="fas fa-unlock"></i> Decrypt File
+                    </button>
+                </div>
+                
+                <div class="result-section" id="decryptResultSection">
+                    <h3><i class="fas fa-download"></i> Decrypted File</h3>
+                    <p>Your file has been successfully decrypted. You can now download it.</p>
+                    <button class="btn btn-decrypt" style="width: 100%;">
+                        <i class="fas fa-download"></i> Download Decrypted File
+                    </button>
+                </div>
+            </div>
+            
+            <!-- History Section -->
+            <div class="section" id="historySection">
+                <h2 class="section-title">File History</h2>
+                
+                <div class="file-history">
+                    <div class="history-item">
+                        <div class="file-info">
+                            <i class="fas fa-file-pdf" style="color: #e74c3c;"></i>
+                            <div>
+                                <h4>financial_report.pdf</h4>
+                                <p>Encrypted • 2 days ago</p>
+                            </div>
+                        </div>
+                        <div class="file-actions">
+                            <button class="btn btn-encrypt"><i class="fas fa-download"></i></button>
+                            <button class="btn btn-decrypt"><i class="fas fa-trash"></i></button>
+                        </div>
+                    </div>
+                    
+                    <div class="history-item">
+                        <div class="file-info">
+                            <i class="fas fa-file-image" style="color: #3498db;"></i>
+                            <div>
+                                <h4>vacation_photos.zip</h4>
+                                <p>Encrypted • 1 week ago</p>
+                            </div>
+                        </div>
+                        <div class="file-actions">
+                            <button class="btn btn-encrypt"><i class="fas fa-download"></i></button>
+                            <button class="btn btn-decrypt"><i class="fas fa-trash"></i></button>
+                        </div>
+                    </div>
+                    
+                    <div class="history-item">
+                        <div class="file-info">
+                            <i class="fas fa-file-word" style="color: #2980b9;"></i>
+                            <div>
+                                <h4>project_document.docx</h4>
+                                <p>Decrypted • 3 days ago</p>
+                            </div>
+                        </div>
+                        <div class="file-actions">
+                            <button class="btn btn-encrypt"><i class="fas fa-download"></i></button>
+                            <button class="btn btn-decrypt"><i class="fas fa-trash"></i></button>
+                        </div>
+                    </div>
+                    
+                    <div class="history-item">
+                        <div class="file-info">
+                            <i class="fas fa-file-excel" style="color: #27ae60;"></i>
+                            <div>
+                                <h4>budget.xlsx</h4>
+                                <p>Encrypted • 2 weeks ago</p>
+                            </div>
+                        </div>
+                        <div class="file-actions">
+                            <button class="btn btn-encrypt"><i class="fas fa-download"></i></button>
+                            <button class="btn btn-decrypt"><i class="fas fa-trash"></i></button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Settings Section -->
+            <div class="section" id="settingsSection">
+                <h2 class="section-title">Application Settings</h2>
+                
+                <div class="form-group">
+                    <label for="autoLogout">Auto Logout (minutes)</label>
+                    <input type="number" id="autoLogout" value="15" min="1" max="60">
+                </div>
+                
+                <div class="form-group">
+                    <label for="defaultAlgorithm">Default Encryption Algorithm</label>
+                    <select id="defaultAlgorithm">
+                        <option value="aes">AES-256</option>
+                        <option value="rsa">RSA</option>
+                        <option value="blowfish">Blowfish</option>
+                        <option value="twofish">Twofish</option>
+                    </select>
+                </div>
+                
+                <div class="form-group">
+                    <label for="fileRetention">File Retention Period (days)</label>
+                    <input type="number" id="fileRetention" value="30" min="1" max="365">
+                </div>
+                
+                <div class="form-group">
+                    <label>
+                        <input type="checkbox" id="autoUpdate" checked>
+                        Auto-update encryption algorithms
+                    </label>
+                </div>
+                
+                <div class="form-group">
+                    <label>
+                        <input type="checkbox" id="notifications" checked>
+                        Enable desktop notifications
+                    </label>
+                </div>
+                
+                <div class="action-buttons">
+                    <button class="btn btn-encrypt">Save Settings</button>
+                    <button class="btn btn-decrypt">Reset to Defaults</button>
+                </div>
+            </div>
+        </div>
+        
+        <div class="footer">
+            <p>© 2023 Secure File Encryption System | Designed for Educational Purposes</p>
+        </div>
+    </div>
+
+    <script>
+        // DOM elements
+        const tabs = document.querySelectorAll('.tab');
+        const sections = document.querySelectorAll('.section');
+        const loginSection = document.getElementById('loginSection');
+        const dashboardSection = document.getElementById('dashboardSection');
+        const encryptSection = document.getElementById('encryptSection');
+        const decryptSection = document.getElementById('decryptSection');
+        const historySection = document.getElementById('historySection');
+        const settingsSection = document.getElementById('settingsSection');
+        
+        // Tab switching functionality
+        tabs.forEach(tab => {
+            tab.addEventListener('click', () => {
+                const tabId = tab.getAttribute('data-tab');
+                
+                // Check if user is logged in for non-login tabs
+                if (tabId !== 'login' && !isLoggedIn()) {
+                    showMessage('Please login first to access this feature', 'error');
+                    return;
+                }
+                
+                // Activate selected tab
+                tabs.forEach(t => t.classList.remove('active'));
+                tab.classList.add('active');
+                
+                // Show corresponding section
+                sections.forEach(section => section.classList.remove('active'));
+                document.getElementById(tabId + 'Section').classList.add('active');
+            });
+        });
+        
+        // Check if user is logged in
+        function isLoggedIn() {
+            return localStorage.getItem('isLoggedIn') === 'true';
+        }
+        
+        // Login function
+        function login() {
+            const email = document.getElementById('email').value;
+            const password = document.getElementById('password').value;
+            
+            if (email === 'anijustice042@gmail.com' && password === 'TWINKLE') {
+                // Set login status
+                localStorage.setItem('isLoggedIn', 'true');
+                
+                // Show dashboard
+                tabs.forEach(t => t.classList.remove('active'));
+                document.querySelector('[data-tab="dashboard"]').classList.add('active');
+                
+                sections.forEach(section => section.classList.remove('active'));
+                dashboardSection.classList.add('active');
+                
+                // Show success message
+                showMessage('Login successful! Welcome to your encryption dashboard.', 'success');
+            } else {
+                // Show error message
+                showMessage('Invalid credentials. Please try again.', 'error');
+            }
+        }
+        
+        // Encrypt file function
+        function encryptFile() {
+            const fileInput = document.getElementById('encryptFileInput');
+            
+            if (fileInput.files.length === 0) {
+                showMessage('Please select a file first.', 'error');
+                return;
+            }
+            
+            showMessage('Encrypting file...', 'success');
+            
+            // Simulate encryption process
+            setTimeout(() => {
+                document.getElementById('encryptResultSection').style.display = 'block';
+                showMessage('File encrypted successfully!', 'success');
+                
+                // Add to history
+                addToHistory(fileInput.files[0].name, 'encrypted');
+            }, 2000);
+        }
+        
+        // Decrypt file function
+        function decryptFile() {
+            const fileInput = document.getElementById('decryptFileInput');
+            const decryptionKey = document.getElementById('decryptionKey').value;
+            
+            if (fileInput.files.length === 0) {
+                showMessage('Please select a file first.', 'error');
+                return;
+            }
+            
+            if (!decryptionKey) {
+                showMessage('Please enter the decryption key.', 'error');
+                return;
+            }
+            
+            showMessage('Decrypting file...', 'success');
+            
+            // Simulate decryption process
+            setTimeout(() => {
+                document.getElementById('decryptResultSection').style.display = 'block';
+                showMessage('File decrypted successfully!', 'success');
+                
+                // Add to history
+                addToHistory(fileInput.files[0].name, 'decrypted');
+            }, 2000);
+        }
+        
+        // Add to file history
+        function addToHistory(filename, action) {
+            // In a real application, this would be saved to a database
+            console.log(`Added to history: ${filename} was ${action}`);
+        }
+        
+        // Helper function to show messages
+        function showMessage(text, type) {
+            // Remove any existing messages
+            const existingMessages = document.querySelectorAll('.status-message:not(#encryptFileInfo):not(#decryptFileInfo)');
+            existingMessages.forEach(msg => msg.remove());
+            
+            const message = document.createElement('div');
+            message.className = `status-message ${type}`;
+            message.innerHTML = `<i class="fas fa-${type === 'success' ? 'check' : 'exclamation'}-circle"></i> ${text}`;
+            
+            document.querySelector('.content').prepend(message);
+            
+            // Remove message after 3 seconds
+            setTimeout(() => {
+                message.remove();
+            }, 3000);
+        }
+        
+        // Initialize file upload functionality
+        function initFileUpload() {
+            const encryptUpload = document.getElementById('encryptFileUpload');
+            const encryptInput = document.getElementById('encryptFileInput');
+            const encryptInfo = document.getElementById('encryptFileInfo');
+            
+            const decryptUpload = document.getElementById('decryptFileUpload');
+            const decryptInput = document.getElementById('decryptFileInput');
+            const decryptInfo = document.getElementById('decryptFileInfo');
+            
+            // Encryption file upload
+            encryptUpload.addEventListener('click', () => {
+                encryptInput.click();
+            });
+            
+            encryptInput.addEventListener('change', (e) => {
+                if (e.target.files.length > 0) {
+                    const file = e.target.files[0];
+                    document.getElementById('encryptFileName').textContent = file.name;
+                    encryptInfo.style.display = 'block';
+                    
+                    // Create a preview of the action
+                    setTimeout(() => {
+                        encryptInfo.className = 'status-message success';
+                        encryptInfo.innerHTML = `<i class="fas fa-check-circle"></i> File "${file.name}" selected successfully`;
+                    }, 500);
+                }
+            });
+            
+            // Decryption file upload
+            decryptUpload.addEventListener('click', () => {
+                decryptInput.click();
+            });
+            
+            decryptInput.addEventListener('change', (e) => {
+                if (e.target.files.length > 0) {
+                    const file = e.target.files[0];
+                    document.getElementById('decryptFileName').textContent = file.name;
+                    decryptInfo.style.display = 'block';
+                    
+                    // Create a preview of the action
+                    setTimeout(() => {
+                        decryptInfo.className = 'status-message success';
+                        decryptInfo.innerHTML = `<i class="fas fa-check-circle"></i> File "${file.name}" selected successfully`;
+                    }, 500);
+                }
+            });
+            
+            // Option card selection
+            const optionCards = document.querySelectorAll('.option-card');
+            optionCards.forEach(card => {
+                card.addEventListener('click', () => {
+                    optionCards.forEach(c => c.classList.remove('selected'));
+                    card.classList.add('selected');
+                });
+            });
+        }
+        
+        // Initialize the application
+        function init() {
+            initFileUpload();
+            
+            // Check if user is already logged in
+            if (isLoggedIn()) {
+                // Hide login section and show dashboard
+                loginSection.classList.remove('active');
+                dashboardSection.classList.add('active');
+                
+                // Update tabs
+                tabs.forEach(t => t.classList.remove('active'));
+                document.querySelector('[data-tab="dashboard"]').classList.add('active');
+            }
+        }
+        
+        // Run initialization when page loads
+        window.onload = init;
+    </script>
+</body>
+</html>
